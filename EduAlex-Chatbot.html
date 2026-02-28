@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>المساعد الذكي — الكتاب الإلكتروني التفاعلي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #003366;
+    --blue: #0055A5;
+    --sky: #4A90D9;
+    --light-sky: #A8D4F5;
+    --yellow: #F5C518;
+    --white: #FFFFFF;
+    --off-white: #F0F5FC;
+    --light-gray: #E8EEF5;
+    --gray: #6B7A8D;
+    --dark: #001D3D;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: linear-gradient(135deg, var(--dark) 0%, var(--navy) 60%, #0a4080 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .chat-wrapper {
+    width: 100%;
+    max-width: 720px;
+    height: 90vh;
+    max-height: 820px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    background: var(--white);
+  }
+
+  /* HEADER */
+  .chat-header {
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .bot-avatar {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    background: var(--yellow);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(245,197,24,0.4);
+  }
+
+  .header-text h2 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 17px; font-weight: 800; color: white;
+  }
+  .header-text p { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+
+  .header-badge {
+    margin-right: auto;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px; color: #7fffb0; font-weight: 700;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #7fffb0; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+  /* MESSAGES */
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    background: var(--off-white);
+  }
+  .chat-messages::-webkit-scrollbar { width: 5px; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--light-sky); border-radius: 3px; }
+
+  /* MESSAGES */
+  .msg { display: flex; gap: 10px; align-items: flex-end; animation: msgIn 0.3s ease; }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+  .msg.bot { flex-direction: row; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 32px; height: 32px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .bubble {
+    max-width: 82%;
+    padding: 13px 16px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .msg.bot .bubble {
+    background: white;
+    color: var(--dark);
+    border-radius: 4px 18px 18px 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border: 1px solid var(--light-gray);
+  }
+
+  .msg.user .bubble {
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    color: white;
+    border-radius: 18px 4px 18px 18px;
+  }
+
+  /* MENU BUTTONS */
+  .menu-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .menu-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    background: var(--off-white);
+    border: 1.5px solid var(--light-gray);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Cairo', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+    text-align: right;
+    width: 100%;
+  }
+
+  .menu-btn:hover {
+    background: rgba(0,85,165,0.07);
+    border-color: var(--sky);
+    transform: translateX(-3px);
+  }
+
+  .menu-btn .btn-icon {
+    width: 32px; height: 32px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--blue), var(--sky));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+    color: white;
+  }
+
+  .menu-btn .btn-arrow {
+    margin-right: auto;
+    color: var(--sky);
+    font-size: 16px;
+  }
+
+  /* SUB CONTENT */
+  .content-block {
+    background: white;
+    border: 1px solid var(--light-gray);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 8px;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: var(--dark);
+  }
+
+  .content-block h4 {
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--light-gray);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .content-block ul {
+    padding-right: 8px;
+    list-style: none;
+  }
+
+  .content-block ul li {
+    padding: 5px 0;
+    padding-right: 20px;
+    position: relative;
+    border-bottom: 1px solid rgba(0,0,0,0.04);
+  }
+
+  .content-block ul li:last-child { border-bottom: none; }
+
+  .content-block ul li::before {
+    content: '◆';
+    position: absolute;
+    right: 0;
+    color: var(--sky);
+    font-size: 8px;
+    top: 8px;
+  }
+
+  .content-block .highlight {
+    background: rgba(0,85,165,0.06);
+    border-right: 3px solid var(--blue);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-style: italic;
+    color: var(--navy);
+  }
+
+  .tag {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(0,85,165,0.1);
+    color: var(--blue);
+    margin: 2px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: var(--navy);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { background: var(--blue); }
+
+  /* TYPING */
+  .typing { display: flex; gap: 4px; align-items: center; padding: 12px 16px; }
+  .typing span { width: 8px; height: 8px; border-radius: 50%; background: var(--sky); animation: bounce 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(0.7)} 40%{transform:scale(1)} }
+
+  /* FOOTER */
+  .chat-footer {
+    background: white;
+    padding: 14px 16px;
+    border-top: 1px solid var(--light-gray);
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--gray);
+  }
+
+  .footer-logo {
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 800;
+    color: var(--navy);
+    font-size: 13px;
+  }
+
+  /* Section header style */
+  .section-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--navy), var(--blue));
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+  }
+
+  /* Criteria grid */
+  .criteria-item {
+    background: rgba(0,85,165,0.04);
+    border: 1px solid rgba(0,85,165,0.12);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .criteria-title {
+    font-weight: 800;
+    color: var(--navy);
+    font-size: 13.5px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="chat-wrapper">
+
+  <!-- HEADER -->
+  <div class="chat-header">
+    <div class="bot-avatar">🤖</div>
+    <div class="header-text">
+      <h2>مساعد الكتاب الإلكتروني التفاعلي</h2>
+      <p>اختر موضوعاً من القائمة للتعلم</p>
+    </div>
+    <div class="header-badge"><span class="dot"></span> متصل</div>
+  </div>
+
+  <!-- MESSAGES -->
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <!-- FOOTER -->
+  <div class="chat-footer">
+    <span class="footer-logo">EduAlex</span> — جامعة الإسكندرية © 2024
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// FULL CONTENT DATA
+// ============================================================
+const CONTENT = {
+
+  main_menu: {
+    greeting: "مرحباً! 👋 أنا مساعدك الذكي لمادة **الكتاب الإلكتروني التفاعلي**.\n\nاختر الموضوع الذي تريد تعلمه:",
+    options: [
+      { id: "objectives", icon: "🎯", label: "الأهداف العامة والتعليمية" },
+      { id: "concept_ebook", icon: "📖", label: "مفهوم الكتاب الإلكتروني" },
+      { id: "concept_interactive", icon: "💡", label: "مفهوم الكتاب الإلكتروني التفاعلي" },
+      { id: "characteristics", icon: "✨", label: "خصائص الكتب الإلكترونية التفاعلية" },
+      { id: "importance", icon: "⭐", label: "أهمية الكتب الإلكترونية التفاعلية" },
+      { id: "interaction_forms", icon: "🔄", label: "أشكال التفاعل في الكتاب الإلكتروني" },
+      { id: "design_standards", icon: "📐", label: "معايير تصميم الكتاب الإلكتروني التفاعلي" },
+    ]
+  },
+
+  objectives: {
+    title: "🎯 الأهداف",
+    options: [
+      { id: "general_objectives", icon: "🔵", label: "الأهداف العامة" },
+      { id: "educational_objectives", icon: "🟡", label: "الأهداف التعليمية (27 هدفاً)" },
+    ]
+  },
+
+  general_objectives: {
+    title: "الأهداف العامة",
+    icon: "🔵",
+    content: `
+      <h4>🎯 الأهداف العامة للمقرر</h4>
+      <ul>
+        <li>أن يُلمّ الطالب المعلم بالجانب المعرفي لمهارات تطوير الكتاب الإلكتروني التفاعلي.</li>
+        <li>أن يُلمّ الطالب المعلم بالجانب الأدائي لمهارات تطوير الكتاب الإلكتروني التفاعلي.</li>
+      </ul>
+    `
+  },
+
+  educational_objectives: {
+    title: "الأهداف التعليمية",
+    icon: "🟡",
+    content: `
+      <h4>📌 الأهداف التعليمية — بنهاية هذا الفصل ينبغي أن يكون الطالب قادرًا على أن:</h4>
+      <ul>
+        <li>يعرف الكتاب الإلكتروني.</li>
+        <li>يتعرف على مفهوم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد الفرق بين الكتاب الإلكتروني والكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد خصائص الكتب الإلكترونية التفاعلية.</li>
+        <li>يتعرف على أهمية الكتب الإلكترونية التفاعلية في العملية التعليمية.</li>
+        <li>يحدد أشكال التفاعل في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على المعايير التعليمية والتربوية لتصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير صياغة أهداف التعلم عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير تصميم المحتوى الجيد في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير الأنشطة التعليمية عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على أدوات وطرق التقويم عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير التغذية الراجعة عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على معايير التوجيه والإرشاد عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد المعايير التقنية والفنية لتصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على معايير تصميم واجهة الاستخدام (Interface) في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير تصميم النص في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على معايير جودة الصوت عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير اختيار الصور والرسوم عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على معايير تصميم الصور في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير تصميم الرسوم المتحركة في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير تقديم الشرح المرافق للرسوم المتحركة في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير اختيار مقاطع الفيديو التعليمية في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على معايير تصميم مقاطع الفيديو في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير عرض مقاطع الفيديو في الكتاب الإلكتروني التفاعلي.</li>
+        <li>يتعرف على معايير التنقل والاستعراض عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+        <li>يحدد معايير النشر وحقوق الملكية الفكرية عند تصميم الكتاب الإلكتروني التفاعلي.</li>
+      </ul>
+    `
+  },
+
+  concept_ebook: {
+    title: "📖 مفهوم الكتاب الإلكتروني",
+    icon: "📖",
+    content: `
+      <h4>📖 أولًا: مفهوم الكتاب الإلكتروني (E-book)</h4>
+      <div class="highlight">
+        يُعدّ الـ E-book أحد التطورات التكنولوجية التي تهدف إلى دمج قنوات رقمية متعددة في وسيلة دعم واحدة تعمل دون اتصال بالإنترنت، مثل الصور والصوت والفيديو والنص (الوسائط المتعددة). وبذلك يُعدّ الـ E-book كتاباً رقمياً متطوراً يمكن قراءته عبر أجهزة مختلفة مثل الحواسيب المحمولة والأجهزة اللوحية والهواتف الذكية وقارئات الكتب الإلكترونية.
+      </div>
+      <div class="highlight">
+        تُعرَّف الـ E-books بأنها كتب بصيغة رقمية قد تكون نصية أو صور أو تجمع بينهما معاً. ويتم إنتاجها عبر الحاسوب ونشرها أيضاً من خلاله، ويمكن قراءة مخرجاتها عبر الحاسوب أو الهاتف المحمول أو غيرها من الأجهزة الإلكترونية المتنوعة.
+      </div>
+      <div class="highlight">
+        هو مزيج من الصور والصوت ووسائط التخزين وواجهات الاستخدام وبرامج التحرير، وهي عناصر تساعد الطلاب في جوانب متعددة، من بينها تنمية الابتكار ومهارات التفكير، ودعم جانب الممارسة، وتعزيز قدرتهم على الاستكشاف الذاتي.
+      </div>
+      <div class="highlight">
+        تقدم E-books أكثر من مجرد نصوص ورموز؛ إذ تتيح أيضاً دمج الموسيقى والصور والرسوم المتحركة.
+      </div>
+    `
+  },
+
+  concept_interactive: {
+    title: "💡 مفهوم الكتاب الإلكتروني التفاعلي",
+    icon: "💡",
+    content: `
+      <h4>💡 ثانيًا: مفهوم الكتاب الإلكتروني التفاعلي</h4>
+      <div class="highlight">
+        برزت الكتب الإلكترونية التفاعلية (Interactive e-books) كأدوات تحويلية في التعليم، لما تقدمه من خصائص ديناميكية تُسهم في تعزيز تفاعل المتعلمين وفهمهم. إذ يتيح دمج عناصر الوسائط المتعددة مثل مقاطع الفيديو، والرسوم المتحركة، والمخططات المعلوماتية، والاختبارات القصيرة، والروابط التشعبية، الاستجابة لأساليب التعلم المتنوعة، ويُعزّز التعلم النشط من خلال تفاعل المستخدم والتغذية الراجعة الفورية.
+      </div>
+      <div class="highlight">
+        يُعرَّف الـ interactive e-book بأنه كتاب رقمي مُعزَّز بخصائص وسائط متعددة وميزات تفاعلية مصممة لإشراك القرّاء بصورة فعّالة وتحسين نتائج التعلم.
+      </div>
+      <div class="highlight">
+        كما تُعرَّف الكتب الإلكترونية التفاعلية بأنها شكل رقمي للكتب يوفر تجربة شبيهة بـ "تقليب" صفحات الكتاب الورقي، لكنه مجهّز بخصائص تفاعلية لا تتوفر في الكتب المطبوعة التقليدية. ويُصمَّم هذا النوع من الكتب لعرض المعلومات بطريقة ديناميكية من خلال دمج مجموعة من عناصر الوسائط المتعددة مثل مقاطع الفيديو والرسوم المتحركة والمحاكاة والاختبارات التفاعلية.
+      </div>
+      <div class="highlight">
+        وتشير الكتب الإلكترونية التفاعلية أيضاً إلى تحويل كتاب الكمبيوتر وتكنولوجيا المعلومات والاتصالات من صيغة PDF إلى كتاب إلكتروني تفاعلي، مما ينتج مورداً تعليمياً مُثرياً بعناصر وسائط متعددة متنوعة مثل الصور الثابتة والمتحركة، والمؤثرات الصوتية، ومقاطع الفيديو، والأسئلة، والأنشطة التفاعلية. ويمكن نشر هذا الكتاب الإلكتروني التفاعلي عبر الإنترنت أو حفظه على وسائط تخزين متعددة لضمان وصول أوسع وزيادة تفاعل المتعلمين.
+      </div>
+      <div class="highlight">
+        كما تُعرَّف الكتب الإلكترونية التفاعلية بأنها الكتب الإلكترونية التي تحتوي على خصائص تفاعلية ضمن كتاب غني بالوسائط. وفي هذا السياق، تُشير الكتب الإلكترونية التفاعلية المحسّنة إلى الكتب التي تتضمن ميزات الشاشة اللمسية، والصوت، والتفاعلية.
+      </div>
+    `
+  },
+
+  characteristics: {
+    title: "✨ خصائص الكتب الإلكترونية التفاعلية",
+    icon: "✨",
+    content: `
+      <h4>✨ ثالثًا: خصائص الكتب الإلكترونية التفاعلية</h4>
+      <p style="margin-bottom:12px;color:var(--gray)">تتسم الكتب الإلكترونية التفاعلية بعدد من الخصائص التي تميزها والتي تتضح كالتالي:</p>
+      <ul>
+        <li><strong>التفاعل والمشاركة:</strong> غالباً ما تتضمن الكتب الإلكترونية التفاعلية أدوات مثل الأسئلة الحوارية، والدعم الصوتي، والعناصر التفاعلية التي تشجع المتعلمين على المشاركة النشطة.</li>
+        <li><strong>الوسائط المتعددة:</strong> تدمج بين النصوص والصور والصوت والفيديو لعرض المحتوى بصورة جذّابة ومشوقة.</li>
+        <li><strong>سهولة التنقّل:</strong> توفر طرائق متعددة لاستعراض المحتوى، مثل خرائط التنقّل، والروابط، والقوائم، وأدوات البحث، والروابط التشعبية.</li>
+        <li><strong>سهولة التحديث:</strong> يمكن تعديل المحتوى وتحديثه بسرعة دون الحاجة إلى إعادة الطباعة.</li>
+        <li><strong>سهولة الوصول:</strong> يمكن الوصول إليها من أي مكان وفي أي وقت عبر الإنترنت أو من خلال أجهزة القراءة الرقمية.</li>
+        <li><strong>دعم التعلم الذاتي:</strong> تمكّن المتعلمين من الدراسة بصورة مستقلة من خلال التوجيه الذاتي والتغذية الراجعة المستمرة.</li>
+        <li><strong>قابلية التخصيص:</strong> تتيح للمتعلمين تخصيص العرض بما يناسب احتياجاتهم، مثل ضبط حجم الخط أو تغيير الألوان، مع التحكم الكامل بعناصر الوسائط المتعددة مثل الصوت والفيديو.</li>
+        <li><strong>الدمج مع الأنظمة التعليمية:</strong> يمكن ربطها بمنصات التعلم الإلكتروني لمتابعة تقدم الطلاب.</li>
+        <li><strong>التحفيز والانخراط:</strong> تعزز دافعية المتعلمين من خلال عناصر مشوقة مثل الألعاب التعليمية والتقويمات التفاعلية.</li>
+        <li><strong>التغذية الراجعة الفورية:</strong> تتيح العناصر التفاعلية تقديم تغذية راجعة مباشرة تساعد المتعلمين على اكتشاف الأخطاء وتصحيحها في الوقت الحقيقي.</li>
+        <li><strong>تنمية المفردات:</strong> من خلال محتوى وسائطي غني، يمكن للكتب الإلكترونية التفاعلية تقديم مفردات جديدة في سياقات تعليمية ملائمة.</li>
+        <li><strong>الممارسة الفورية:</strong> غالباً ما تتضمن أنشطة تتطلب استجابات لحظية، مثل الإجابة عن الأسئلة أو المشاركة في حوارات تفاعلية.</li>
+      </ul>
+    `
+  },
+
+  importance: {
+    title: "⭐ أهمية الكتب الإلكترونية التفاعلية",
+    icon: "⭐",
+    content: `
+      <h4>⭐ رابعًا: أهمية الكتب الإلكترونية التفاعلية في العملية التعليمية</h4>
+      <p style="margin-bottom:12px;color:var(--gray)">للكتب الإلكترونية التفاعلية أهمية كبيرة في العملية التعليمية والتي تبرز على النحو الآتي:</p>
+      <ul>
+        <li>تُستخدم الكتب الإلكترونية التفاعلية في كل من التعلم الفردي والتعلم الجماعي، كما تُسهِم في توضيح الأفكار بصورة أكثر فاعلية.</li>
+        <li>تدعم هذه الكتب الانتقال من النموذج التقليدي للتعليم إلى نموذج يقوم على الخبرات التعليمية التفاعلية.</li>
+        <li>تُعدّ الكتب الإلكترونية التفاعلية بيئة تعلم مناسبة، لاحتوائها على أدوات متقدمة متعددة وعناصر من الوسائط المتعددة مثل النصوص الفائقة والصور الفائقة، التي تُمكِّن المتعلم من التفاعل معها والنقر عليها للانتقال من نص إلى آخر أو من صورة إلى أخرى.</li>
+        <li>تعمل كأداة فعّالة للغاية في التعلم الإلكتروني، إذ تتيح للطلاب التعلم من خلال الملاحظة والمتعة والممارسة النشطة في الوقت نفسه.</li>
+        <li>تُسهم الكتب الإلكترونية التفاعلية في تنمية مهارات القرن الحادي والعشرين، مثل الثقافة الرقمية والتفكير النقدي.</li>
+      </ul>
+    `
+  },
+
+  interaction_forms: {
+    title: "🔄 أشكال التفاعل",
+    icon: "🔄",
+    options: [
+      { id: "if_gesture", icon: "👆", label: "الإيماءات (Gesture)" },
+      { id: "if_sound", icon: "🔊", label: "الصوت (Sound)" },
+      { id: "if_wordrecall", icon: "📝", label: "استدعاء الكلمات (Word Recall)" },
+      { id: "if_quiz", icon: "❓", label: "الاختبارات القصيرة (Quizzes)" },
+      { id: "if_hyperlink", icon: "🔗", label: "الروابط التشعبية (Hyperlinks)" },
+      { id: "if_video", icon: "🎥", label: "الفيديو التفاعلي (Interactive Video)" },
+      { id: "if_simulation", icon: "🔬", label: "المحاكاة (Simulations)" },
+      { id: "if_ar", icon: "🌐", label: "الواقع المعزز (Augmented Reality)" },
+      { id: "if_feedback", icon: "💬", label: "التغذية الراجعة الفورية" },
+      { id: "if_chatbot", icon: "🤖", label: "شات بوت (Chatbot)" },
+    ]
+  },
+
+  if_gesture: {
+    title: "الإيماءات", icon: "👆",
+    content: `<h4>👆 الإيماءات (Gesture)</h4>
+    <div class="highlight">تُعدّ الإيماءات وظيفة استخدام تتيح للقارئ تنفيذ عدد من العمليات، مثل تقليب الصفحات، والتكبير، والتصغير، وإنشاء وظائف تساعد في سهولة قراءة الـ eBook.</div>`
+  },
+
+  if_sound: {
+    title: "الصوت", icon: "🔊",
+    content: `<h4>🔊 الصوت (Sound)</h4>
+    <div class="highlight">يمكن تصنيف الصوت في الكتب الإلكترونية التفاعلية إلى مؤثرات صوتية، وموسيقى، وتسجيلات صوتية.</div>`
+  },
+
+  if_wordrecall: {
+    title: "استدعاء الكلمات", icon: "📝",
+    content: `<h4>📝 استدعاء الكلمات (Word Recall)</h4>
+    <div class="highlight">يُعدّ هذا النوع من التفاعل دعماً مهمّاً لفهم القراءة وتحسين النطق. فمن خلاله يمكن للقارئ اختيار سماع نطق كلمة مطبوعة داخل النص، كما يساعد على تتبّع القراءة عند الاستماع للنص، وذلك من خلال إبراز الكلمات أثناء نطقها.</div>`
+  },
+
+  if_quiz: {
+    title: "الاختبارات القصيرة", icon: "❓",
+    content: `<h4>❓ الاختبارات القصيرة (Quizzes)</h4>
+    <div class="highlight">تُستخدم الاختبارات القصيرة لقياس فهم المتعلم للمحتوى بشكل فوري، وتقديم تغذية راجعة مباشرة عن مستوى الاستيعاب.</div>`
+  },
+
+  if_hyperlink: {
+    title: "الروابط التشعبية", icon: "🔗",
+    content: `<h4>🔗 الروابط التشعبية (Hyperlinks)</h4>
+    <div class="highlight">تتيح للمتعلم الانتقال بسرعة بين أجزاء الكتاب أو الوصول إلى مصادر خارجية ذات صلة بالمحتوى، مما يُعزز التعلم التشعبي والمستقل.</div>`
+  },
+
+  if_video: {
+    title: "الفيديو التفاعلي", icon: "🎥",
+    content: `<h4>🎥 الفيديو التفاعلي (Interactive Video)</h4>
+    <div class="highlight">يتيح للمتعلم التحكم في تشغيل الفيديو وإيقافه وإعادته، مع إمكانية إضافة تعليقات وأسئلة مدمجة داخل الفيديو نفسه.</div>`
+  },
+
+  if_simulation: {
+    title: "المحاكاة", icon: "🔬",
+    content: `<h4>🔬 المحاكاة (Simulations)</h4>
+    <div class="highlight">تتيح للمتعلم تجربة مواقف واقعية افتراضية بشكل تفاعلي، مما يُعزز الفهم العميق للمفاهيم المجردة من خلال الممارسة الفعلية.</div>`
+  },
+
+  if_ar: {
+    title: "الواقع المعزز", icon: "🌐",
+    content: `<h4>🌐 الواقع المعزز (Augmented Reality)</h4>
+    <div class="highlight">يُضيف طبقة من المعلومات الرقمية على العالم الحقيقي، مما يُتيح للمتعلم تجربة تعليمية غامرة ومثيرة تربط المحتوى النظري بالواقع.</div>`
+  },
+
+  if_feedback: {
+    title: "التغذية الراجعة الفورية", icon: "💬",
+    content: `<h4>💬 التغذية الراجعة الفورية</h4>
+    <div class="highlight">تُقدِّم العناصر التفاعلية استجابات مباشرة وفورية لما يدخله المتعلم، مما يُساعده على تصحيح أخطائه في الحال وتعزيز فهمه.</div>`
+  },
+
+  if_chatbot: {
+    title: "شات بوت", icon: "🤖",
+    content: `<h4>🤖 Chatbot</h4>
+    <div class="highlight">يتيح للمتعلمين كتابة أسئلة أو عبارات مرتبطة بمحتوى الكتاب الإلكتروني، مما يدعم النقاشات المفتوحة ويعزز التفاعل التعليمي.</div>`
+  },
+
+  design_standards: {
+    title: "📐 معايير التصميم",
+    icon: "📐",
+    options: [
+      { id: "ds_educational", icon: "🎓", label: "أ — المعايير التعليمية والتربوية" },
+      { id: "ds_technical", icon: "⚙️", label: "ب — المعايير التقنية والفنية" },
+      { id: "ds_interactivity", icon: "🔄", label: "ج — معايير التفاعلية" },
+      { id: "ds_navigation", icon: "🧭", label: "د — معايير التنقل والاستعراض" },
+      { id: "ds_copyright", icon: "©️", label: "هـ — معايير النشر وحقوق الملكية الفكرية" },
+    ]
+  },
+
+  ds_educational: {
+    title: "المعايير التعليمية والتربوية", icon: "🎓",
+    options: [
+      { id: "ds_edu_goals", icon: "🎯", label: "1 — معايير أهداف التعلم" },
+      { id: "ds_edu_content", icon: "📚", label: "2 — معايير المحتوى" },
+      { id: "ds_edu_activities", icon: "📝", label: "3 — معايير الأنشطة التعليمية" },
+      { id: "ds_edu_evaluation", icon: "📊", label: "4 — أدوات وطرق التقويم" },
+      { id: "ds_edu_feedback", icon: "💬", label: "5 — التغذية الراجعة" },
+      { id: "ds_edu_guidance", icon: "🧭", label: "6 — معايير التوجيه والإرشاد" },
+    ]
+  },
+
+  ds_edu_goals: {
+    title: "معايير أهداف التعلم", icon: "🎯",
+    content: `<h4>🎯 معايير أهداف التعلم</h4><ul>
+      <li>يتضمن الكتاب أهدافاً عامة واضحة.</li>
+      <li>يبدأ كل فصل بأهداف سلوكية محددة وقابلة للقياس.</li>
+      <li>تُصاغ الأهداف بلغة دقيقة وواضحة.</li>
+      <li>تعكس الأهداف السلوك المتوقع من المتعلم.</li>
+      <li>تأخذ صياغة الأهداف في الاعتبار خصائص وقدرات واحتياجات الجمهور المستهدف.</li>
+      <li>تتوافق الأهداف مع المحتوى والأنشطة وطرق التقويم.</li>
+    </ul>`
+  },
+
+  ds_edu_content: {
+    title: "معايير المحتوى", icon: "📚",
+    content: `<h4>📚 معايير المحتوى</h4><ul>
+      <li>يُقدَّم المحتوى بطريقة واضحة وموثوقة.</li>
+      <li>يُنظَّم المحتوى في وحدات متسلسلة ومنظمة بشكل جيد.</li>
+      <li>يُعرض المحتوى باستخدام صيغ وسائط متعددة متنوعة، بما في ذلك النصوص، والصور، والفيديو، والصوت.</li>
+      <li>يأخذ المحتوى في الاعتبار خصائص المتعلمين والفروق الفردية بينهم.</li>
+      <li>يُدمج المحتوى مع مصادر خارجية موثوقة من خلال روابط دقيقة وموثوقة.</li>
+    </ul>`
+  },
+
+  ds_edu_activities: {
+    title: "معايير الأنشطة التعليمية", icon: "📝",
+    content: `<h4>📝 معايير الأنشطة التعليمية</h4><ul>
+      <li>تتميز الأنشطة بالتنوع وتصمم لاستيعاب الفروق الفردية بين المتعلمين.</li>
+      <li>تُنظَّم الأنشطة بطريقة تحفّز الدافعية للتعلم وتشجع المشاركة النشطة.</li>
+      <li>يرافق كل نشاط أدوات تقييم وتغذية راجعة فورية.</li>
+      <li>تتناسب الأنشطة التعليمية مع خصائص المتعلمين.</li>
+    </ul>`
+  },
+
+  ds_edu_evaluation: {
+    title: "أدوات وطرق التقويم", icon: "📊",
+    content: `<h4>📊 أدوات وطرق التقويم</h4><ul>
+      <li>تتوافق طرق التقويم مع أهداف التعلم المحددة مسبقاً.</li>
+      <li>تتكيف طرق التقويم مع خصائص المتعلمين.</li>
+      <li>ترتبط طرق التقويم بالمحتوى التعليمي.</li>
+      <li>تستخدم طرق التقويم عناصر الوسائط المتعددة التفاعلية.</li>
+    </ul>`
+  },
+
+  ds_edu_feedback: {
+    title: "التغذية الراجعة", icon: "💬",
+    content: `<h4>💬 معايير التغذية الراجعة</h4><ul>
+      <li>يوفر الكتاب تغذية راجعة بعد كل نشاط.</li>
+      <li>تكون التغذية الراجعة فورية ومتنوعة.</li>
+    </ul>`
+  },
+
+  ds_edu_guidance: {
+    title: "معايير التوجيه والإرشاد", icon: "🧭",
+    content: `<h4>🧭 معايير التوجيه والإرشاد</h4><ul>
+      <li>يتضمن الكتاب إرشادات دراسية واضحة.</li>
+      <li>يقدّم شروحات حول كيفية استخدام الكتاب والتنقل بين وحداته.</li>
+      <li>تُصاغ التعليمات بلغة واضحة وبسيطة وسهلة الفهم.</li>
+      <li>يشتمل على أدوات دعم فني وتعليمي.</li>
+    </ul>`
+  },
+
+  ds_technical: {
+    title: "المعايير التقنية والفنية", icon: "⚙️",
+    options: [
+      { id: "ds_tech_interface", icon: "🖥️", label: "1 — واجهة الاستخدام (Interface)" },
+      { id: "ds_tech_text", icon: "🔤", label: "2 — النص (Text)" },
+      { id: "ds_tech_audio", icon: "🔊", label: "3 — الصوت (Audio)" },
+      { id: "ds_tech_images", icon: "🖼️", label: "4 — الصور (Images)" },
+      { id: "ds_tech_animation", icon: "✨", label: "5 — الرسوم المتحركة (Animations)" },
+      { id: "ds_tech_video", icon: "🎥", label: "6 — الفيديو (Video)" },
+    ]
+  },
+
+  ds_tech_interface: {
+    title: "واجهة الاستخدام", icon: "🖥️",
+    content: `<h4>🖥️ واجهة الاستخدام (Interface)</h4><ul>
+      <li>يتضمن الكتاب غلافاً أمامياً وخلفياً جذاباً يعكس محتوى الكتاب.</li>
+      <li>تصميم الغلاف مناسب للطلاب المستهدفين.</li>
+      <li>تصميم تخطيط بسيط وواضح وسهل الفهم.</li>
+      <li>واجهة استخدام صديقة للمستخدم.</li>
+      <li>يحتوي على صفحة عنوان تتضمن عنوان الكتاب، واسم المؤلف، والجهة الناشرة، وتاريخ النشر.</li>
+      <li>يشمل صفحات مخصصة للأنشطة التكوينية والختامية للتقويم.</li>
+      <li>يتضمن جدول محتويات وقاموساً، مع إمكانية الربط التشعبي (Hyperlink).</li>
+      <li>ينظم المحتوى في وحدات يمكن تعلمها بشكل مستقل.</li>
+      <li>تُرقم الصفحات ويتم تنسيقها بصرياً بطريقة متسقة.</li>
+      <li>يعرض المعلومات بشكل منظم وخالٍ من الفوضى، مع ترتيب العناصر بتسلسل منطقي.</li>
+      <li>يتيح فتح الكتاب على آخر صفحة تم قراءتها.</li>
+    </ul>`
+  },
+
+  ds_tech_text: {
+    title: "النص", icon: "🔤",
+    content: `<h4>🔤 معايير النص (Text)</h4><ul>
+      <li>تكون الجمل قصيرة وواضحة، مع استخدام لغة صحيحة نحوياً وإملائياً.</li>
+      <li>تُستخدم خطوط واضحة وسلسة بحجم مناسب.</li>
+      <li>يُحافظ على التباين بين الخلفية والنص مع استخدام ألوان مريحة بصرياً.</li>
+      <li>تكون العناوين مختصرة ومعبرة وبخط أكبر من النص الرئيسي.</li>
+      <li>يتم إبراز النصوص المهمة باستخدام اللون أو الحجم أو التظليل.</li>
+      <li>يُطبق أسلوب متسق للخطوط والعناوين.</li>
+    </ul>`
+  },
+
+  ds_tech_audio: {
+    title: "الصوت", icon: "🔊",
+    content: `<h4>🔊 معايير الصوت (Audio)</h4><ul>
+      <li>جودة الصوت عالية وواضحة، مع إمكانية التحكم في مستوى الصوت.</li>
+      <li>يتزامن الصوت مع العناصر البصرية.</li>
+      <li>تُستخدم المؤثرات الصوتية في التغذية الراجعة (إجابات صحيحة/خاطئة).</li>
+      <li>يُضبط معدل الكلام وفق خصائص المتعلم.</li>
+    </ul>`
+  },
+
+  ds_tech_images: {
+    title: "الصور", icon: "🖼️",
+    content: `<h4>🖼️ معايير الصور (Images)</h4><ul>
+      <li>تكون الصور واضحة وواقعية وذات صلة بالمحتوى.</li>
+      <li>يفضل أن تحتوي الصور على أقل قدر من التفاصيل لتجنب الإلهاء.</li>
+      <li>يركز التصميم على العناصر البصرية الأكثر معنى ضمن الصورة.</li>
+      <li>توضع الصور على يسار النص في اللغة العربية وعلى يمين النص في اللغات الأجنبية، حسب اتجاه القراءة.</li>
+    </ul>`
+  },
+
+  ds_tech_animation: {
+    title: "الرسوم المتحركة", icon: "✨",
+    content: `<h4>✨ معايير الرسوم المتحركة (Animations)</h4><ul>
+      <li>تُدمج الرسوم المتحركة مع النص على نفس الشاشة.</li>
+      <li>يمكن للمتعلمين إعادة تشغيل الرسوم المتحركة حسب الحاجة.</li>
+      <li>يُفضل استخدام الشرح الصوتي بدلاً من النص المكتوب لتوضيح محتوى الرسوم المتحركة.</li>
+      <li>تُكيف الرسوم المتحركة وفق خصائص المتعلمين والسياق التعليمي.</li>
+    </ul>`
+  },
+
+  ds_tech_video: {
+    title: "الفيديو", icon: "🎥",
+    content: `<h4>🎥 معايير الفيديو (Video)</h4><ul>
+      <li>تُعرض مقاطع الفيديو على صفحات منفصلة لتوفير بيئة مشاهدة مركزة.</li>
+      <li>يتزامن الصوت مع الصور المتحركة.</li>
+      <li>يُضبط حجم الفيديو لضمان وضوح العرض.</li>
+      <li>سرعة التشغيل مناسبة لمحتوى الفيديو لضمان الفهم الصحيح.</li>
+      <li>يُفضل تجنب استخدام الفلاتر أو التأثيرات اللونية غير الضرورية.</li>
+      <li>يمتلك المتعلم السيطرة الكاملة على تشغيل وإيقاف الفيديو حسب الحاجة.</li>
+    </ul>`
+  },
+
+  ds_interactivity: {
+    title: "معايير التفاعلية", icon: "🔄",
+    content: `<h4>🔄 ج — معايير التفاعلية (Interactivity Criteria)</h4><ul>
+      <li>يتضمن روابط تشعبية وعلامات مرجعية.</li>
+      <li>يتيح إضافة الملاحظات والتعليقات وتظليل النصوص.</li>
+      <li>يوفر خيارات للمشاركة عبر الشبكات.</li>
+      <li>يتضمن أدوات بحث داخلية فعّالة.</li>
+      <li>يقدم أساليب تفاعلية مبتكرة للتعامل مع الوسائط المتعددة.</li>
+      <li>يتيح التفاعل الاجتماعي داخل الكتاب الإلكتروني (منتديات، رسائل).</li>
+      <li>يدعم التفاعل والتواصل من خلال شبكات التواصل الاجتماعي.</li>
+    </ul>`
+  },
+
+  ds_navigation: {
+    title: "معايير التنقل والاستعراض", icon: "🧭",
+    content: `<h4>🧭 د — معايير التنقل والاستعراض (Navigation and Browsing Criteria)</h4><ul>
+      <li>يوفر نظام تنقل واضح، سواء كان قائماً على الشبكة أو هرمياً.</li>
+      <li>يسمح بالعودة بسهولة إلى الشاشات السابقة.</li>
+      <li>يدمج أدوات بحث وتنقل فعّالة.</li>
+    </ul>`
+  },
+
+  ds_copyright: {
+    title: "معايير النشر وحقوق الملكية", icon: "©️",
+    content: `<h4>©️ هـ — معايير النشر وحقوق الملكية الفكرية (Publishing and Copyright Criteria)</h4><ul>
+      <li>يشمل تفاصيل نشر الوثيقة، بما في ذلك المؤلف والناشر وتاريخ النشر.</li>
+      <li>يحدد بوضوح حقوق المستخدم والصلاحيات الممنوحة.</li>
+      <li>يوفر استشهادات دقيقة لجميع المصادر والمراجع المستخدمة.</li>
+      <li>يحترم حقوق الملكية الفكرية للمحتوى المرئي والصوتي.</li>
+    </ul>`
+  },
+};
+
+// ============================================================
+// CHATBOT ENGINE
+// ============================================================
+const messagesEl = document.getElementById('chatMessages');
+let history = []; // breadcrumb stack
+
+function scrollDown() {
+  setTimeout(() => { messagesEl.scrollTop = messagesEl.scrollHeight; }, 100);
+}
+
+function addMsg(html, role = 'bot') {
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const avatar = role === 'bot'
+    ? `<div class="msg-avatar">🤖</div>`
+    : `<div class="msg-avatar" style="background:linear-gradient(135deg,var(--sky),var(--blue))">👤</div>`;
+  div.innerHTML = `${role === 'bot' ? avatar : ''}<div class="bubble">${html}</div>${role === 'user' ? avatar : ''}`;
+  messagesEl.appendChild(div);
+  scrollDown();
+  return div;
+}
+
+function showTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing';
+  div.innerHTML = `<div class="msg-avatar">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  messagesEl.appendChild(div);
+  scrollDown();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function buildButtons(options) {
+  return `<div class="menu-grid">${options.map(o =>
+    `<button class="menu-btn" onclick="handleOption('${o.id}','${o.label}')">
+      <div class="btn-icon">${o.icon}</div>
+      <span>${o.label}</span>
+      <span class="btn-arrow">‹</span>
+    </button>`
+  ).join('')}</div>`;
+}
+
+function buildBackBtn(parentId) {
+  if (!parentId) return `<button class="back-btn" onclick="goHome()">🏠 القائمة الرئيسية</button>`;
+  return `<button class="back-btn" onclick="goBack('${parentId}')">← رجوع</button>`;
+}
+
+function goHome() {
+  history = [];
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const data = CONTENT.main_menu;
+    addMsg(`${data.greeting}${buildButtons(data.options)}`);
+  }, 400);
+}
+
+function goBack(parentId) {
+  history.pop();
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    navigate(parentId, true);
+  }, 300);
+}
+
+function navigate(id, silent = false) {
+  const data = CONTENT[id];
+  if (!data) return;
+
+  if (!silent) history.push(id);
+
+  let html = '';
+  const parentId = history.length > 1 ? history[history.length - 2] : null;
+
+  if (data.options) {
+    // Has sub-menu
+    html = `<div class="section-pill">${data.icon || '📌'} ${data.title}</div><br>اختر من القائمة:${buildButtons(data.options)}${buildBackBtn(parentId)}`;
+  } else if (data.content) {
+    // Has content
+    html = `<div class="content-block">${data.content}</div>${buildBackBtn(parentId)}`;
+  }
+
+  addMsg(html);
+}
+
+function handleOption(id, label) {
+  addMsg(label, 'user');
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    navigate(id);
+  }, 500);
+}
+
+// INIT
+window.onload = function() {
+  setTimeout(() => {
+    const data = CONTENT.main_menu;
+    addMsg(`${data.greeting}${buildButtons(data.options)}`);
+  }, 600);
+};
+</script>
+</body>
+</html>
